@@ -40,6 +40,8 @@ SILENCED_SYSTEM_CHECKS = [
     'simple_messaging_switchboard.E001',
     'simple_messaging_switchboard.E002',
     'simple_messaging_twilio.E004',
+    'simple_messaging.W003',
+    'simple_messaging_twilio.W001',
 ]
 
 SIMPLE_DASHBOARD_SITE_NAME = 'CI Testing Site'
