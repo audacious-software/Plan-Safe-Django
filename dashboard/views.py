@@ -247,7 +247,7 @@ def dashboard_schedule(request): # pylint: disable=too-many-locals, too-many-bra
                 participant = Participant.objects.filter(identifier__iexact=phone_number).first()
 
                 if participant is not None:
-                    phone_number = participant.fetch_phone_number()
+                    phone_number = participant.fetch_destination()
 
                 try:
                     parsed = phonenumbers.parse(phone_number, settings.PHONE_REGION)
@@ -333,7 +333,7 @@ def dashboard_participants(request): # pylint: disable=too-many-locals, too-many
         participant = None
 
         for test_participant in Participant.objects.all():
-            if test_participant.fetch_phone_number() == phone_number or test_participant.identifier == identifier:
+            if test_participant.fetch_destination() == phone_number or test_participant.identifier == identifier:
                 participant = test_participant
 
         if participant is None:
@@ -465,7 +465,7 @@ def dashboard_participants_broadcast(request): # pylint: disable=invalid-name
                     when_send = pytz.timezone(settings.TIME_ZONE).localize(datetime.datetime.strptime(when, '%Y-%m-%dT%H:%M'))
 
                 if participant is not None:
-                    outgoing = OutgoingMessage.objects.create(destination=participant.fetch_phone_number(), send_date=when_send, message=message)
+                    outgoing = OutgoingMessage.objects.create(destination=participant.fetch_destination(), send_date=when_send, message=message)
                     outgoing.encrypt_destination()
 
                     outgoing_files = []

@@ -316,7 +316,7 @@ class SendReasonsForLivingNode(BaseNode):
 
         sample_count = safety_plan.reason_for_living.all().count()
 
-        if self.sample_count > 0 and self.sample_count < sample_count:
+        if 0 < self.sample_count < sample_count:
             sample_count = self.sample_count
 
         reasons = safety_plan.fetch_reason_for_living(sample_count=sample_count, sequential=True)
@@ -570,7 +570,7 @@ def fetch_destination_variables(destination):
     participant_found = False
 
     for participant in Participant.objects.filter(active=True).order_by('-created'):
-        if participant.fetch_phone_number() == destination:
+        if participant.fetch_destination() == destination:
             if participant_found is False:
                 participant_found = True
 
@@ -668,7 +668,7 @@ def allow_session_nudge(session): # pylint: disable=too-many-return-statements, 
             return True
 
     for participant in Participant.objects.all(): # pylint: disable=too-many-nested-blocks
-        if participant.fetch_phone_number() == session_dest:
+        if participant.fetch_destination() == session_dest:
             now = participant.local_time(timezone.now())
 
             start = participant.local_time(datetime.datetime(now.year, now.month, now.day, hour=participant.day_start.hour, minute=participant.day_start.minute))
@@ -735,15 +735,20 @@ def launch_keyword_enabled(sender, keyword): # pylint: disable=unused-argument
     return True
 
 def handle_dialog_alert(alert):
-    session = alert.dialog.dialog_sessions.first()
+    message = alert.message
+    subject = 'New PlanSafe Alert'
 
-    keyword = session.fetch_latest_variables().get('keyword_interrupt_pattern_match', None)
+    if alert.dialog is not None:
+        session = alert.dialog.dialog_sessions.first()
 
-    print('settings.DIALOG_ALERT_TO_ADDRESSES: %s' % settings.DIALOG_ALERT_TO_ADDRESSES)
+        keyword = session.fetch_latest_variables().get('keyword_interrupt_pattern_match', None)
+
+        message = render_to_string('dialog_alert_message.txt', {'alert': alert, 'keyword': keyword})
+        subject = settings.DIALOG_ALERT_SUBJECT
 
     send_mail(
-        settings.DIALOG_ALERT_SUBJECT,
-        render_to_string('dialog_alert_message.txt', {'alert': alert, 'keyword': keyword}),
+        subject,
+        message,
         settings.DIALOG_ALERT_FROM_ADDRESS,
         settings.DIALOG_ALERT_TO_ADDRESSES,
         fail_silently=False,

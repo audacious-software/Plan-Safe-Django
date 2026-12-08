@@ -18,7 +18,7 @@ class PrettyJSONWidgetFixed(PrettyJSONWidget):
 
 @admin.register(Participant)
 class ParticipantAdmin(admin.ModelAdmin):
-    list_display = ('identifier', 'fetch_phone_number', 'login_token', 'personalized_name', 'time_zone', 'created', 'updated',)
+    list_display = ('identifier', 'fetch_destination', 'login_token', 'personalized_name', 'time_zone', 'created', 'updated',)
     list_filter = ('active', 'time_zone', 'created', 'updated',)
 
     formfield_overrides = {

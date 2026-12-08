@@ -140,9 +140,9 @@ class Participant(models.Model):
         return now.replace(hour=self.day_start.hour, minute=self.day_start.minute, second=0, microsecond=0)
 
     def obfuscated_phone_number(self):
-        return self.fetch_phone_number(obfuscated=True)
+        return self.fetch_destination(obfuscated=True)
 
-    def fetch_phone_number(self, obfuscated=False):
+    def fetch_destination(self, obfuscated=False):
         phone_number = self.phone_number
 
         if self.phone_number is not None and self.phone_number.startswith('secret:'):
@@ -174,7 +174,7 @@ class Participant(models.Model):
         if self.identifier is not None:
             return self.identifier
 
-        return str(self.fetch_phone_number(obfuscated=True))
+        return str(self.fetch_destination(obfuscated=True))
 
     def translate_to_localtime(self, original):
         here_tz = pytz.timezone(settings.TIME_ZONE)
@@ -286,7 +286,7 @@ class Participant(models.Model):
     def fetch_dialogs(self, seen=True):
         seen_dialogs = []
 
-        for message in  OutgoingMessage.objects.messages_to_destination(self.fetch_phone_number(), include_unsent=(seen is False), since=self.created, message__startswith='dialog:'):
+        for message in  OutgoingMessage.objects.messages_to_destination(self.fetch_destination(), include_unsent=(seen is False), since=self.created, message__startswith='dialog:'):
             script_id = message.message.replace('dialog:', '')
 
             script = DialogScript.objects.filter(identifier=script_id).first()
@@ -542,12 +542,18 @@ class SafetyPlan(models.Model): # pylint: disable=too-many-public-methods, too-m
         self.people_distraction = None
         self.save()
 
-    def update_people_distraction_message(self, person, message): # pylint: disable=invalid-name
+    def update_people_distraction_message(self, person, message): # pylint: disable=invalid-name, too-many-branches
         person = person.strip()
         message = message.strip()
 
+        if (person is not None) and (('\n' in person) or ('\r' in person)):
+            person = None
+
         if person in ('', None):
-            self.message_distraction = message
+            if self.message_distraction in ('', None):
+                self.message_distraction = message
+            else:
+                self.message_distraction = '%s\n\n%s' % (self.message_distraction, message)
         else:
             people = []
 
@@ -647,12 +653,18 @@ class SafetyPlan(models.Model): # pylint: disable=too-many-public-methods, too-m
         self.people_help = None
         self.save()
 
-    def update_people_help_message(self, person, message):
+    def update_people_help_message(self, person, message): # pylint: disable=too-many-branches
         person = person.strip()
         message = message.strip()
 
+        if (person is not None) and (('\n' in person) or ('\r' in person)):
+            person = None
+
         if person in ('', None):
-            self.message_help = message
+            if self.message_help in ('', None):
+                self.message_help = message
+            else:
+                self.message_help = '%s\n\n%s' % (self.message_help, message)
         else:
             people = []
 
@@ -752,12 +764,18 @@ class SafetyPlan(models.Model): # pylint: disable=too-many-public-methods, too-m
         self.people_medical_provider = None
         self.save()
 
-    def update_people_medical_message(self, person, message):
+    def update_people_medical_message(self, person, message): # pylint: disable=too-many-branches
         person = person.strip()
         message = message.strip()
 
+        if (person is not None) and (('\n' in person) or ('\r' in person)):
+            person = None
+
         if person in ('', None):
-            self.message_medical_provider = message
+            if self.message_medical_provider in ('', None):
+                self.message_medical_provider = message
+            else:
+                self.message_medical_provider = '%s\n\n%s' % (self.message_medical_provider, message)
         else:
             people = []
 
@@ -857,12 +875,18 @@ class SafetyPlan(models.Model): # pylint: disable=too-many-public-methods, too-m
         self.people_mental_health_provider = None
         self.save()
 
-    def update_people_mental_health_message(self, person, message): # pylint: disable=invalid-name
+    def update_people_mental_health_message(self, person, message): # pylint: disable=invalid-name, too-many-branches
         person = person.strip()
         message = message.strip()
 
+        if (person is not None) and (('\n' in person) or ('\r' in person)):
+            person = None
+
         if person in ('', None):
-            self.message_mental_health_provider = message
+            if self.message_mental_health_provider in ('', None):
+                self.message_mental_health_provider = message
+            else:
+                self.message_mental_health_provider = '%s\n\n%s' % (self.message_mental_health_provider, message)
         else:
             people = []
 
@@ -897,12 +921,6 @@ class SafetyPlan(models.Model): # pylint: disable=too-many-public-methods, too-m
         self.save()
 
     def add_helper_message(self, helper_type, helper_name, helper_message):
-        if helper_name is not None:
-            helper_name = ''.join(helper_name.splitlines())
-
-        if helper_message is not None:
-            helper_message = ''.join(helper_message.splitlines())
-
         if helper_type == 'distraction':
             self.update_people_distraction_message(helper_name, helper_message)
         elif helper_type == 'help':

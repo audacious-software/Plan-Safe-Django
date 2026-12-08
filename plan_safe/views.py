@@ -65,7 +65,7 @@ def plan_safe_safety_plan(request, token): # pylint: disable=unused-argument, to
 
         formatted_number = phonenumbers.format_number(parsed_number, phonenumbers.PhoneNumberFormat.E164)
 
-        if formatted_number != token_user.fetch_phone_number(): # pylint: disable=simplifiable-if-statement
+        if formatted_number != token_user.fetch_destination(): # pylint: disable=simplifiable-if-statement
             needs_login = True
         else:
             context['user'] = token_user

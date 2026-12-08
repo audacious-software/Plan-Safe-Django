@@ -58,7 +58,7 @@ def schedule_day_message(participant, events, day_index): # pylint: disable=too-
                 'action': 'simple_messaging.send_message',
                 'when': when.isoformat(),
                 'context': {
-                    'destination': participant.fetch_phone_number(),
+                    'destination': participant.fetch_destination(),
                     'message': 'dialog:%s' % next_script.identifier,
                 }
             })
@@ -105,7 +105,7 @@ def schedule_day_message(participant, events, day_index): # pylint: disable=too-
                     'action': 'simple_messaging.send_message',
                     'when': when.isoformat(),
                     'context': {
-                        'destination': participant.fetch_phone_number(),
+                        'destination': participant.fetch_destination(),
                         'message': 'dialog:%s' % follow_ups[0],
                     }
                 })
@@ -117,7 +117,7 @@ def schedule_day_message(participant, events, day_index): # pylint: disable=too-
                     'action': 'simple_messaging.send_message',
                     'when': when.isoformat(),
                     'context': {
-                        'destination': participant.fetch_phone_number(),
+                        'destination': participant.fetch_destination(),
                         'message': 'dialog:on-demand-dialogs-060625'
                     }
                 })
@@ -153,7 +153,7 @@ def schedule_day_message(participant, events, day_index): # pylint: disable=too-
                     'action': 'simple_messaging.send_message',
                     'when': when.isoformat(),
                     'context': {
-                        'destination': participant.fetch_phone_number(),
+                        'destination': participant.fetch_destination(),
                         'message': 'dialog:%s' % other_dialogs[0],
                     }
                 })
@@ -167,7 +167,7 @@ def schedule_day_message(participant, events, day_index): # pylint: disable=too-
             'action': 'simple_messaging.send_message',
             'when': when.isoformat(),
             'context': {
-                'destination': participant.fetch_phone_number(),
+                'destination': participant.fetch_destination(),
                 'message': 'dialog:%s' % 'concluding-dialog',
             }
         })
@@ -178,7 +178,7 @@ def schedule_day_message(participant, events, day_index): # pylint: disable=too-
     #             'action': 'simple_messaging.send_message',
     #             'when': when.isoformat(),
     #             'context': {
-    #                 'destination': participant.fetch_phone_number(),
+    #                 'destination': participant.fetch_destination(),
     #                 'message': 'dialog:%s' % 'study-finished-dialog',
     #             }
     #         })
@@ -209,7 +209,7 @@ def fetch_scheduled_events_control(): # pylint: disable=invalid-name
                 'action': 'simple_messaging.send_message',
                 'when': now.isoformat(),
                 'context': {
-                    'destination': participant.fetch_phone_number(),
+                    'destination': participant.fetch_destination(),
                     'message': 'dialog:%s' % 'control-enrollment',
                 }
             })
@@ -221,7 +221,7 @@ def fetch_scheduled_events_control(): # pylint: disable=invalid-name
                 'action': 'simple_messaging.send_message',
                 'when': when.isoformat(),
                 'context': {
-                    'destination': participant.fetch_phone_number(),
+                    'destination': participant.fetch_destination(),
                     'message': 'dialog:%s' % 'welcome-dialog',
                 }
             })
@@ -254,7 +254,7 @@ def fetch_scheduled_events_experiment(): # pylint: disable=invalid-name
                 'action': 'simple_messaging.send_message',
                 'when': now.isoformat(),
                 'context': {
-                    'destination': participant.fetch_phone_number(),
+                    'destination': participant.fetch_destination(),
                     'message': 'dialog:%s' % 'welcome-dialog',
                 }
             })
